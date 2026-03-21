@@ -1,0 +1,40 @@
+version: '3'
+
+services:
+  web:
+    build:
+      context: .
+      dockerfile: Dockerfile.web
+    container_name: clickjacking_web
+    ports:
+      - "${WEB_PORT:-8080}:80"
+    environment:
+      - FLAG=${FLAG:-practice{clickjacking_ctf}}
+      - ADMIN_USER=${ADMIN_USER:-admin}
+      - ADMIN_PASS=${ADMIN_PASS:-admin123}
+    networks:
+      - clickjacking_network
+    restart: unless-stopped
+
+  bot:
+    build:
+      context: .
+      dockerfile: Dockerfile.bot
+    container_name: clickjacking_bot
+    depends_on:
+      - web
+    environment:
+      - WEB_PANEL_URL=http://web:80
+      - BOT_INTERFACE_PORT=${BOT_INTERFACE_PORT:-5000}
+      - ADMIN_USER=${ADMIN_USER:-admin}
+      - ADMIN_PASS=${ADMIN_PASS:-admin123}
+      - TRANSFER_AMOUNT=${TRANSFER_AMOUNT:-5000}
+    ports:
+      - "${BOT_INTERFACE_PORT:-5000}:${BOT_INTERFACE_PORT:-5000}"
+    networks:
+      - clickjacking_network
+    restart: unless-stopped
+
+networks:
+  clickjacking_network:
+    driver: bridge
